@@ -8,6 +8,15 @@ import {
 import { create } from 'zustand';
 
 // --- DATA TYPES & MENU DATA ---
+const SOBER_IMAGES = [
+  "https://images.unsplash.com/photo-1585937421612-70a008356fbe?q=80&w=2087&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1544333346-60144f86055d?q=80&w=2070&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1633337474564-1d9478ca4e2e?q=80&w=2071&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1552590635-27c2c2128b15?q=80&w=2070&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?q=80&w=2070&auto=format&fit=crop",
+  "https://images.unsplash.com/photo-1517244681291-4d9d5dfad268?q=80&w=2070&auto=format&fit=crop"
+];
+
 export interface MenuItem {
   id: string;
   name: string;
@@ -144,106 +153,116 @@ function MenuSection() {
   };
 
   return (
-    <section id="menu" className="py-24 bg-[#FAF9F6]">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="text-center mb-16">
-          <h2 className="text-4xl md:text-5xl font-serif text-stone-800 mb-4">Our Menu</h2>
-          <div className="w-16 h-1 bg-amber-600 mx-auto rounded-full mb-8"></div>
+    <section id="menu" className="py-32 bg-[#FDFCFB]">
+      <div className="max-w-7xl mx-auto px-8">
+        <div className="flex flex-col md:flex-row justify-between items-end mb-20 gap-8">
+          <div className="max-w-xl">
+            <div className="flex items-center gap-3 text-amber-800 font-bold text-[10px] uppercase tracking-[0.4em] mb-4">
+               <div className="w-12 h-[1px] bg-amber-800"></div>
+               Selection d'Excellence
+            </div>
+            <h2 className="text-6xl md:text-7xl font-serif text-stone-900 mb-6 tracking-tighter">The Menu.</h2>
+            <p className="text-stone-500 font-light text-xl leading-relaxed">Each plate is an artisanal composition of heritage flavors, meticulously curated for the discerning palate.</p>
+          </div>
           
-          {/* Search bar */}
-          <div className="max-w-md mx-auto relative mb-12">
-            <Search className="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-stone-400" />
+          <div className="w-full md:w-96 relative group">
+            <Search className="w-4 h-4 absolute left-5 top-1/2 -translate-y-1/2 text-stone-300 group-focus-within:text-stone-900 transition-colors" />
             <input 
               type="text" 
-              placeholder="Search for your favorite dish..."
+              placeholder="Search for a specific flavor..."
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
-              className="w-full pl-12 pr-4 py-3 rounded-full bg-white border border-stone-200 focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 shadow-sm transition-all"
+              className="w-full pl-12 pr-6 py-4 rounded-full bg-stone-50 border border-stone-100 focus:outline-none focus:bg-white focus:border-stone-900/10 focus:ring-4 focus:ring-stone-900/5 transition-all text-sm font-medium"
             />
-          </div>
-
-          {/* Category Tabs */}
-          <div className="flex flex-wrap justify-center gap-2 md:gap-3">
-            {categories.map(cat => (
-              <button
-                key={cat}
-                onClick={() => setActiveCategory(cat)}
-                className={`px-5 py-2 rounded-full text-sm font-medium transition-all ${
-                  activeCategory === cat 
-                    ? 'bg-amber-800 text-white shadow-md' 
-                    : 'bg-white border border-stone-200 text-stone-600 hover:border-amber-400 hover:text-amber-700'
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+        <div className="flex flex-wrap gap-3 mb-20">
+          {categories.map(cat => (
+            <button
+              key={cat}
+              onClick={() => setActiveCategory(cat)}
+              className={`px-8 py-3.5 rounded-full text-[10px] font-bold uppercase tracking-[0.2em] transition-all duration-500 ${
+                activeCategory === cat 
+                  ? 'bg-stone-900 text-white shadow-2xl shadow-stone-900/20 scale-105' 
+                  : 'text-stone-400 border border-stone-100 hover:border-stone-900 hover:text-stone-900 bg-white'
+              }`}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-12 gap-y-20">
           <AnimatePresence mode="popLayout">
-            {filteredMenu.map((item) => {
+            {filteredMenu.map((item, index) => {
               const qty = getItemQuantity(item.id);
               
               return (
                 <motion.div
                   layout
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ duration: 0.2 }}
+                  initial={{ opacity: 0, y: 30 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.9 }}
+                  transition={{ duration: 0.6, delay: index * 0.05, ease: "circOut" }}
                   key={item.id}
-                  className="bg-white rounded-2xl overflow-hidden border border-stone-100 shadow-sm hover:shadow-md transition-shadow flex flex-col"
+                  className="group flex flex-col"
                 >
-                  {item.image && (
-                    <div className="w-full h-48 bg-stone-100 overflow-hidden relative group shrink-0">
+                  <div className="relative aspect-[16/10] rounded-[2rem] overflow-hidden mb-6 bg-stone-50 shadow-sm group-hover:shadow-xl group-hover:shadow-stone-900/5 transition-all duration-700">
+                    {item.image && (
                       <img 
                         src={item.image} 
                         alt={item.name} 
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-1000 ease-out"
                       />
-                    </div>
-                  )}
-                  <div className="p-5 flex-1 flex flex-col justify-between">
-                    <div>
-                      <div className="flex justify-between items-start gap-4 mb-2">
-                        <h3 className="text-xl font-serif font-medium text-stone-800 leading-tight">
-                          {item.name}
-                        </h3>
-                        <div className="flex items-center gap-2 bg-stone-50 px-3 py-1 rounded-full shrink-0">
-                          <span className={`w-2 h-2 rounded-full ${item.type === 'veg' ? 'bg-green-500' : item.type === 'non-veg' ? 'bg-red-500' : 'bg-stone-400'}`}></span>
-                          <span className="font-semibold text-stone-800">₹{item.price}</span>
-                        </div>
-                      </div>
-                      <p className="text-stone-500 text-sm mb-5">{item.description}</p>
-                    </div>
-                    
-                    <div className="flex justify-between items-center mt-auto pt-4 border-t border-stone-100/80 border-dashed">
-                    {qty === 0 ? (
-                      <button 
-                        onClick={() => addItem(item)}
-                        className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-amber-200 bg-amber-50 text-amber-700 font-medium hover:bg-amber-100 transition-colors"
-                      >
-                        <Plus className="w-4 h-4" /> Add to Order
-                      </button>
-                    ) : (
-                      <div className="w-full flex items-center justify-between border border-amber-600 bg-white rounded-xl p-1 shadow-[0_0_0_2px_rgba(217,119,6,0.1)]">
-                        <button 
-                          onClick={() => updateQuantity(item.id, qty - 1)}
-                          className="p-2 text-amber-700 hover:bg-amber-50 rounded-lg transition-colors"
-                        >
-                          <Minus className="w-4 h-4" />
-                        </button>
-                        <span className="font-semibold text-stone-800 w-8 text-center">{qty}</span>
-                        <button 
-                          onClick={() => updateQuantity(item.id, qty + 1)}
-                          className="p-2 text-amber-700 hover:bg-amber-50 rounded-lg transition-colors"
-                        >
-                          <Plus className="w-4 h-4" />
-                        </button>
-                      </div>
                     )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-stone-900/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700"></div>
+                    <div className="absolute top-4 left-4">
+                       <span className={`px-2.5 py-1 rounded-full text-[8px] font-bold uppercase tracking-[0.2em] text-white backdrop-blur-md ${item.type === 'veg' ? 'bg-green-600/60' : 'bg-red-600/60'}`}>
+                         {item.type}
+                       </span>
+                    </div>
                   </div>
+                  
+                  <div className="flex flex-col flex-1 px-4">
+                    <div className="flex justify-between items-baseline gap-4 mb-2">
+                      <h3 className="text-2xl font-serif text-stone-900 leading-tight">
+                        {item.name}
+                      </h3>
+                      <span className="text-lg font-serif font-bold text-stone-900">₹{item.price}</span>
+                    </div>
+                    <p className="text-stone-400 font-light text-sm line-clamp-2 mb-6 leading-relaxed">
+                      {item.description}
+                    </p>
+                    
+                    <div className="mt-auto">
+                       {qty === 0 ? (
+                        <button 
+                          onClick={() => addItem(item)}
+                          className="group/btn relative w-full py-4.5 rounded-2xl bg-white border border-stone-200 text-stone-900 text-[10px] font-bold uppercase tracking-[0.2em] overflow-hidden transition-all duration-500 hover:border-stone-900 hover:shadow-lg"
+                        >
+                          <span className="relative z-10">Add to Order</span>
+                          <div className="absolute inset-0 bg-stone-900 translate-y-full group-hover/btn:translate-y-0 transition-transform duration-500"></div>
+                          <span className="absolute inset-0 z-20 flex items-center justify-center text-white opacity-0 group-hover/btn:opacity-100 transition-opacity duration-500">Add to Order</span>
+                        </button>
+                      ) : (
+                        <div className="flex items-center justify-between bg-stone-900 rounded-2xl p-1.5 shadow-xl shadow-stone-900/20">
+                          <button 
+                            onClick={() => updateQuantity(item.id, qty - 1)}
+                            className="p-3 text-white/50 hover:text-white hover:bg-white/10 rounded-xl transition-all"
+                          >
+                            <Minus className="w-4 h-4" />
+                          </button>
+                          <span className="font-bold text-white text-[10px] uppercase tracking-widest">{qty} Ordered</span>
+                          <button 
+                            onClick={() => updateQuantity(item.id, qty + 1)}
+                            className="p-3 text-white/50 hover:text-white hover:bg-white/10 rounded-xl transition-all"
+                          >
+                            <Plus className="w-4 h-4" />
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </motion.div>
               );
@@ -252,8 +271,9 @@ function MenuSection() {
         </div>
         
         {filteredMenu.length === 0 && (
-          <div className="text-center text-stone-500 py-12">
-            <p>No items found matching your search.</p>
+          <div className="text-center py-32">
+            <Search className="w-12 h-12 text-stone-100 mx-auto mb-6" />
+            <p className="text-stone-400 font-serif italic text-xl">No flavors found in this corner...</p>
           </div>
         )}
       </div>
@@ -332,50 +352,62 @@ function CartDrawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => void 
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
-            transition={{ type: 'spring', bounce: 0, duration: 0.4 }}
-            className="fixed right-0 top-0 bottom-0 w-full max-w-md bg-stone-50 shadow-2xl z-50 flex flex-col font-sans border-l border-stone-200"
+            transition={{ type: 'spring', bounce: 0, duration: 0.6 }}
+            className="fixed right-0 top-0 bottom-0 w-full max-w-lg bg-white shadow-3xl z-50 flex flex-col font-sans border-l border-stone-100"
           >
-            <div className="flex items-center justify-between p-6 border-b border-stone-200 bg-white">
-              <h2 className="text-xl font-serif font-semibold text-stone-800 flex items-center gap-2">
-                <ShoppingBag className="w-5 h-5 text-amber-600" />
-                {checkoutStep === 'success' ? 'Order Confirmed' : 
-                 checkoutStep === 'sending-notifications' ? 'Finalizing Order' :
-                 checkoutStep === 'payment-process' ? 'Processing Payment' :
-                 checkoutStep === 'payment-method' ? 'Payment Option' :
-                 checkoutStep === 'details' ? 'Delivery Details' : 'Your Order'}
-              </h2>
-              <button onClick={resetAndClose} className="p-2 hover:bg-stone-100 rounded-full transition-colors">
-                <X className="w-5 h-5 text-stone-500" />
+            <div className="flex items-center justify-between p-8 border-b border-stone-100">
+              <div>
+                <h2 className="text-2xl font-serif text-stone-900">
+                  {checkoutStep === 'success' ? 'Bon Appétit' : 
+                   checkoutStep === 'sending-notifications' ? 'Finalizing' :
+                   checkoutStep === 'payment-process' ? 'Verifying' :
+                   checkoutStep === 'payment-method' ? 'Payment' :
+                   checkoutStep === 'details' ? 'Delivery' : 'Cart'}
+                </h2>
+                <p className="text-[10px] uppercase tracking-widest text-stone-400 mt-1 font-bold">Maa Tara Gastronomy</p>
+              </div>
+              <button onClick={resetAndClose} className="w-10 h-10 flex items-center justify-center hover:bg-stone-50 rounded-full transition-colors group">
+                <X className="w-5 h-5 text-stone-400 group-hover:text-stone-900 transition-colors" />
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-6">
+            <div className="flex-1 overflow-y-auto px-8 py-10 scrollbar-hide">
               {checkoutStep === 'cart' && (
                 <>
                   {items.length === 0 ? (
-                    <div className="h-full flex flex-col items-center justify-center text-stone-400 space-y-4">
-                      <ShoppingBag className="w-16 h-16 opacity-50" />
-                      <p>Your cart is empty</p>
+                    <div className="h-full flex flex-col items-center justify-center text-center space-y-6">
+                      <div className="w-20 h-20 rounded-full bg-stone-50 flex items-center justify-center text-stone-200">
+                        <ShoppingBag className="w-10 h-10" />
+                      </div>
+                      <div>
+                        <p className="text-stone-900 font-serif text-xl">Your cart is quiet.</p>
+                        <p className="text-stone-400 text-sm mt-1">Shall we add some flavor?</p>
+                      </div>
+                      <button onClick={onClose} className="px-8 py-3 bg-stone-900 text-white text-xs font-bold uppercase tracking-widest rounded-xl hover:scale-105 transition-transform">Start Browsing</button>
                     </div>
                   ) : (
-                    <div className="space-y-6">
+                    <div className="space-y-10">
                       {items.map((item) => (
-                        <div key={item.id} className="flex gap-4">
+                        <div key={item.id} className="flex gap-6 items-start group">
+                          <div className="w-20 h-24 rounded-2xl overflow-hidden bg-stone-100 shrink-0">
+                            <img src={item.image} alt={item.name} className="w-full h-full object-cover grayscale opacity-80 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-500" />
+                          </div>
                           <div className="flex-1">
-                            <h4 className="font-medium text-stone-800">{item.name}</h4>
-                            <p className="text-sm text-stone-500">₹{item.price}</p>
-                          </div>
-                          <div className="flex items-center gap-3 bg-white border border-stone-200 rounded-full px-3 py-1 scale-90 origin-right">
-                            <button onClick={() => updateQuantity(item.id, item.quantity - 1)} className="text-stone-400 hover:text-amber-600">
-                              <Minus className="w-4 h-4" />
-                            </button>
-                            <span className="w-6 text-center font-medium text-stone-800">{item.quantity}</span>
-                            <button onClick={() => updateQuantity(item.id, item.quantity + 1)} className="text-stone-400 hover:text-amber-600">
-                              <Plus className="w-4 h-4" />
-                            </button>
-                          </div>
-                          <div className="font-medium text-stone-800 w-16 text-right pt-1">
-                            ₹{item.price * item.quantity}
+                            <h4 className="font-serif text-lg text-stone-900 mb-1">{item.name}</h4>
+                            <p className="text-xs text-stone-400 uppercase tracking-widest font-bold">₹{item.price} per unit</p>
+                            
+                            <div className="flex items-center gap-4 mt-4">
+                              <div className="flex items-center gap-3 bg-stone-50 rounded-full px-3 py-1.5 border border-stone-100">
+                                <button onClick={() => updateQuantity(item.id, item.quantity - 1)} className="text-stone-300 hover:text-stone-900 transition-colors">
+                                  <Minus className="w-3.5 h-3.5" />
+                                </button>
+                                <span className="w-4 text-center text-xs font-bold text-stone-900">{item.quantity}</span>
+                                <button onClick={() => updateQuantity(item.id, item.quantity + 1)} className="text-stone-300 hover:text-stone-900 transition-colors">
+                                  <Plus className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                              <span className="text-stone-900 font-serif font-bold ml-auto">₹{item.price * item.quantity}</span>
+                            </div>
                           </div>
                         </div>
                       ))}
@@ -686,56 +718,83 @@ function CartDrawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => void 
 function App() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [previewIndex, setPreviewIndex] = useState(0);
   const totalItemsCount = useCartStore(state => state.totalItems());
+
+  // Filter menu items that have images for the hero slideshow
+  const heroImages = [
+    ...menuData.filter(item => item.image && !item.image.includes('placeholder')).map(item => item.image as string),
+    ...SOBER_IMAGES
+  ];
 
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 50);
     };
     window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+    
+    // Slideshow timer
+    const slideTimer = setInterval(() => {
+      setPreviewIndex(prev => (prev + 1) % heroImages.length);
+    }, 4000);
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      clearInterval(slideTimer);
+    };
+  }, [heroImages.length]);
 
   const scrollToMenu = () => {
     document.getElementById('menu')?.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] font-sans text-stone-800 selection:bg-amber-200 selection:text-stone-900">
+    <div className="min-h-screen bg-[#FDFCFB] font-sans text-stone-900 selection:bg-amber-100 selection:text-stone-900">
       {/* Navigation */}
-      <nav className={`fixed top-0 w-full z-40 transition-all duration-300 ${isScrolled ? 'bg-white/95 backdrop-blur-md shadow-sm py-4 border-b border-stone-200' : 'bg-transparent py-6 border-b border-transparent'}`}>
-        <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-full bg-amber-100 flex items-center justify-center text-amber-800 shadow-sm p-1 overflow-hidden shrink-0">
-              <img src="/logo.png" alt="Logo" className="w-full h-full object-contain" onError={(e) => { e.currentTarget.style.display = 'none'; e.currentTarget.nextElementSibling?.classList.remove('hidden'); }} />
-              <span className="hidden font-serif text-xl font-bold italic">M</span>
+      <nav className={`fixed top-0 w-full z-40 transition-all duration-500 ${isScrolled ? 'bg-white/80 backdrop-blur-xl shadow-[0_4px_30px_rgba(0,0,0,0.03)] py-3 border-b border-stone-100' : 'bg-transparent py-5'}`}>
+        <div className="max-w-7xl mx-auto px-8 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <div className="w-10 h-10 rounded-xl bg-stone-900 flex items-center justify-center p-2 shadow-lg shadow-stone-900/10 overflow-hidden shrink-0">
+              <img src="/logo.png" alt="Logo" className="w-full h-full object-contain invert" onError={(e) => { e.currentTarget.style.display = 'none'; e.currentTarget.nextElementSibling?.classList.remove('hidden'); }} />
+              <span className="hidden font-serif text-xl font-bold italic text-white">M</span>
             </div>
-            <div className="font-serif text-xl font-bold tracking-tight text-stone-900">
-              Maa Tara <span className="font-sans text-xs uppercase tracking-widest text-amber-700 block -mt-1 font-semibold">Restaurant</span>
+            <div className="flex flex-col">
+              <span className="font-serif text-xl font-bold tracking-tight text-stone-900 leading-none">Maa Tara</span>
+              <span className="font-sans text-[10px] uppercase tracking-[0.3em] text-amber-700 font-bold">Est. 2016</span>
             </div>
           </div>
           
-          <div className="flex items-center gap-8">
-            <div className="hidden md:flex items-center gap-8 font-medium text-stone-600">
-              <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="hover:text-amber-700 transition-colors">Home</button>
-              <button onClick={scrollToMenu} className="hover:text-amber-700 transition-colors">Menu</button>
-              <button onClick={() => document.getElementById('info')?.scrollIntoView({ behavior: 'smooth' })} className="hover:text-amber-700 transition-colors">Location</button>
-              <button onClick={() => document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' })} className="hover:text-amber-700 transition-colors">About</button>
+          <div className="flex items-center gap-10">
+            <div className="hidden lg:flex items-center gap-10 font-medium text-stone-500 text-sm tracking-wide">
+              {['Home', 'Menu', 'Location', 'About'].map((item) => (
+                <button 
+                  key={item}
+                  onClick={() => {
+                    const id = item.toLowerCase();
+                    if (item === 'Home') window.scrollTo({ top: 0, behavior: 'smooth' });
+                    else document.getElementById(id === 'location' ? 'info' : id)?.scrollIntoView({ behavior: 'smooth' });
+                  }} 
+                  className="hover:text-stone-900 transition-colors relative group py-2"
+                >
+                  {item}
+                  <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-amber-600 transition-all duration-300 group-hover:w-full"></span>
+                </button>
+              ))}
             </div>
 
-            <div className="flex items-center gap-6">
-              <a href="tel:+918420789064" className="hidden md:flex items-center gap-2 font-medium text-stone-600 hover:text-amber-700 transition-colors">
-                <Phone className="w-4 h-4" />
-                Contact Us
+            <div className="flex items-center gap-4">
+              <a href="tel:+918420789064" className="hidden sm:flex items-center gap-2 px-4 py-2 rounded-full bg-stone-100 text-stone-600 hover:bg-stone-200 transition-all text-sm font-semibold">
+                <Phone className="w-3.5 h-3.5" />
+                +91 84207 89064
               </a>
               
               <button 
                 onClick={() => setIsCartOpen(true)}
-                className="relative p-3 bg-white hover:bg-stone-50 border border-stone-200 shadow-sm rounded-full text-stone-700 hover:text-amber-700 hover:scale-105 transition-all"
+                className="relative p-2.5 bg-white hover:bg-stone-900 hover:text-white border border-stone-200 shadow-sm rounded-xl transition-all duration-300 transform active:scale-95"
               >
                 <ShoppingBag className="w-5 h-5" />
                 {totalItemsCount > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-amber-600 text-white text-[10px] font-bold w-5 h-5 flex items-center justify-center rounded-full border-2 border-white shadow-sm">
+                  <span className="absolute -top-2 -right-2 bg-amber-600 text-white text-[10px] font-bold w-5 h-5 flex items-center justify-center rounded-full ring-4 ring-white shadow-lg">
                     {totalItemsCount}
                   </span>
                 )}
@@ -746,108 +805,157 @@ function App() {
       </nav>
 
       {/* Hero Section */}
-      <section className="relative min-h-[90vh] flex items-center justify-center overflow-hidden bg-[#EAE5DF]">
-        <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
-          <div className="absolute top-[-10%] right-[-5%] w-[50%] h-[60%] rounded-full bg-amber-200/40 blur-3xl"></div>
-          <div className="absolute bottom-[-20%] left-[-10%] w-[60%] h-[70%] rounded-full bg-orange-200/30 blur-3xl"></div>
-        </div>
-
-        <div className="relative z-10 max-w-7xl mx-auto px-6 w-full grid grid-cols-1 lg:grid-cols-2 gap-12 items-center pt-24">
+      <section className="relative min-h-[95vh] flex items-center pt-20 overflow-hidden bg-[#FDFCFB]">
+        <div className="absolute top-0 right-0 w-1/3 h-full bg-stone-50/50 -z-10 hidden lg:block"></div>
+        
+        <div className="max-w-7xl mx-auto px-8 w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 md:gap-16 items-center">
           <motion.div 
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
-            className="text-center lg:text-left"
+            initial={{ opacity: 0, x: -30 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 1, ease: "easeOut" }}
+            className="md:col-span-1 lg:col-span-6 z-10"
           >
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-amber-300 bg-amber-50/50 text-amber-800 text-sm font-semibold mb-6 uppercase tracking-wider backdrop-blur-sm">
-              <Star className="w-4 h-4 fill-amber-500 text-amber-500" />
-              4.1 (256+ Reviews)
+            <div className="inline-flex items-center gap-3 px-3 py-1.5 rounded-full bg-amber-50 text-amber-700 text-[11px] font-bold uppercase tracking-[0.2em] mb-8 animate-fade-in border border-amber-100 shadow-sm">
+              <ChefHat className="w-3.5 h-3.5" />
+              Krishnanagar's Finest
             </div>
-            <h1 className="text-5xl md:text-7xl font-serif leading-[1.1] text-stone-900 mb-6 drop-shadow-sm">
-              Taste of tradition <br className="hidden md:block"/>
-              <span className="text-amber-700 italic">in every bite.</span>
+            <h1 className="text-6xl md:text-8xl font-serif leading-[0.95] text-stone-900 mb-8 tracking-tighter">
+              A Culinary <br/>
+              <span className="text-amber-800 italic underline decoration-stone-200 underline-offset-8">Odyssey.</span>
             </h1>
-            <p className="text-lg md:text-xl text-stone-600 mb-10 max-w-xl mx-auto lg:mx-0 font-medium leading-relaxed">
-              Experience the authentic flavors of Bengali thali, North Indian delicacies, and quick snacks in a warm, family-friendly atmosphere.
+            <p className="text-lg text-stone-500 mb-12 max-w-lg font-light leading-relaxed">
+              Where heritage recipes meet modern hospitality. We invite you to a journey through the heart of Bengal and the vibrant spices of the North.
             </p>
-            <div className="flex flex-col sm:flex-row items-center gap-4 justify-center lg:justify-start">
+            <div className="flex flex-wrap items-center gap-6">
               <button 
                 onClick={scrollToMenu}
-                className="w-full sm:w-auto px-8 py-4 rounded-full bg-stone-900 text-white font-medium hover:bg-stone-800 transition-colors shadow-xl shadow-stone-900/20 flex items-center justify-center gap-2 text-lg"
+                className="group relative px-10 py-5 bg-stone-900 text-white font-semibold rounded-2xl hover:bg-stone-800 transition-all shadow-2xl shadow-stone-900/10 flex items-center gap-3 overflow-hidden"
               >
-                <UtensilsCrossed className="w-5 h-5" />
-                View Menu & Order
+                <div className="absolute inset-0 bg-white/10 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700"></div>
+                <UtensilsCrossed className="w-5 h-5 group-hover:rotate-12 transition-transform" />
+                Reserve Tastes
               </button>
               <a 
-                href="tel:+918420789064"
-                className="w-full sm:w-auto px-8 py-4 rounded-full bg-white border-2 border-stone-200 text-stone-800 font-medium hover:border-stone-300 transition-colors flex items-center justify-center gap-2 text-lg"
+                href="#menu"
+                onClick={(e) => { e.preventDefault(); scrollToMenu(); }}
+                className="text-stone-400 hover:text-stone-900 font-bold text-sm uppercase tracking-widest flex items-center gap-2 transition-colors py-4"
               >
-                <PhoneCall className="w-5 h-5 text-stone-400" />
-                Call to Order
+                Explore Menu
+                <ChevronRight className="w-4 h-4" />
               </a>
+            </div>
+            
+            <div className="mt-20 flex gap-12 items-center grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all duration-500">
+               <div className="flex flex-col">
+                  <span className="text-2xl font-serif font-bold text-stone-900">4.1+</span>
+                  <span className="text-[10px] uppercase tracking-widest font-bold">Google Rating</span>
+               </div>
+               <div className="h-8 w-[1px] bg-stone-200"></div>
+               <div className="flex flex-col">
+                  <span className="text-2xl font-serif font-bold text-stone-900">10k+</span>
+                  <span className="text-[10px] uppercase tracking-widest font-bold">Happy Diners</span>
+               </div>
             </div>
           </motion.div>
 
           <motion.div 
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1, delay: 0.2 }}
-            className="relative hidden lg:block"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 1.5, delay: 0.5 }}
+            className="md:col-span-1 lg:col-span-6 relative h-[450px] md:h-[600px] flex items-center justify-center pt-10"
           >
-            <div className="relative w-full aspect-square max-w-lg mx-auto">
-              <div className="absolute inset-0 bg-stone-900 rounded-[4rem] rotate-3 shadow-2xl"></div>
-              <div className="absolute inset-0 bg-stone-800 rounded-[4rem] -rotate-3 border-8 border-[#FAF9F6] flex flex-col items-center justify-center text-white overflow-hidden shadow-inner">
-                <img src="/cover.jpg" alt="Dish Preview" className="absolute inset-0 w-full h-full object-cover opacity-60 mix-blend-luminosity" />
-                <div className="absolute inset-0 opacity-20" style={{ backgroundImage: "radial-gradient(#fff 2px, transparent 2px)", backgroundSize: "30px 30px" }}></div>
-                <div className="relative z-10 flex flex-col items-center justify-center p-8 text-center bg-stone-900/60 rounded-3xl backdrop-blur-md m-8 border border-white/20">
-                  <ChefHat className="w-20 h-20 mb-4 text-amber-400" />
-                  <h3 className="font-serif text-3xl italic mb-2 text-white drop-shadow-md">Authentic Recipes</h3>
-                  <p className="font-sans uppercase tracking-[0.2em] text-xs text-stone-300">Since 2016</p>
+            {/* Minimal Background abstract element */}
+            <div className="absolute inset-0 flex items-center justify-center -z-10 scale-125 md:scale-150">
+               <div className="w-64 h-64 md:w-96 md:h-96 rounded-full border border-stone-100 animate-slow-spin"></div>
+            </div>
+
+            <div className="relative w-full h-full">
+              {/* Main Image Frame - High Modernity */}
+              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] md:w-[380px] h-[380px] md:h-[480px] z-20">
+                <div className="absolute inset-4 bg-stone-900/5 blur-3xl rounded-[4rem]"></div>
+                <div className="absolute inset-0 bg-white rounded-[2.5rem] md:rounded-[3rem] border border-stone-100 overflow-hidden shadow-2xl relative">
+                  <AnimatePresence mode="wait">
+                    <motion.img 
+                      key={previewIndex}
+                      src={heroImages[previewIndex]} 
+                      alt="Main Dish" 
+                      initial={{ opacity: 0, scale: 1.05 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 1.2, ease: "anticipate" }}
+                      className="w-full h-full object-cover" 
+                    />
+                  </AnimatePresence>
+                  
+                  <div className="absolute top-6 right-6 z-10">
+                     <div className="bg-white/90 backdrop-blur-md px-3 py-1 rounded-full text-[10px] font-bold text-stone-900 letter-spacing shadow-sm border border-white/50 uppercase tracking-widest">
+                        Freshly Prepared
+                     </div>
+                  </div>
                 </div>
               </div>
-              
-              {/* Floating review badge */}
-              <div className="absolute -bottom-8 -left-8 bg-white p-4 rounded-2xl shadow-xl flex items-center gap-4 border border-stone-100 transform -rotate-6">
-                <div className="w-12 h-12 bg-amber-100 rounded-full flex items-center justify-center">
-                  <span className="font-serif font-bold text-amber-700 text-xl">"</span>
+
+              {/* Modern Grid/Collage Accents */}
+              <motion.div 
+                animate={{ y: [0, -10, 0] }}
+                transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+                className="absolute top-12 left-[-20px] w-48 h-48 rounded-[2.5rem] overflow-hidden border-[10px] border-white shadow-xl z-30"
+              >
+                <img 
+                  src={heroImages[(previewIndex + 1) % heroImages.length]} 
+                  className="w-full h-full object-cover" 
+                  alt="Side Dish 1"
+                />
+              </motion.div>
+
+              <motion.div 
+                animate={{ x: [0, 10, 0] }}
+                transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+                className="absolute bottom-16 right-[-20px] w-52 h-52 rounded-[3.5rem] border-[10px] border-white shadow-xl z-30 overflow-hidden"
+              >
+                <img 
+                  src={heroImages[(previewIndex + 2) % heroImages.length]} 
+                  className="w-full h-full object-cover" 
+                  alt="Side Dish 2"
+                />
+              </motion.div>
+
+              {/* Floating review badge - Refined */}
+              <motion.div 
+                initial={{ y: 20, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ delay: 1.2 }}
+                className="absolute -bottom-6 left-12 bg-stone-900 text-white px-8 py-5 rounded-2xl shadow-3xl z-40 max-w-[240px] border border-white/10 backdrop-blur-md hover:scale-105 transition-transform"
+              >
+                <div className="flex gap-1 mb-2">
+                   {[...Array(5)].map((_, i) => <Star key={i} className="w-3 h-3 text-amber-500 fill-amber-500" />)}
                 </div>
-                <div>
-                  <p className="font-serif italic text-stone-800 text-sm max-w-[150px]">Amazing fish curry & rice, homely taste.</p>
-                  <p className="text-xs text-stone-500 mt-1 uppercase font-semibold">— Aniket P.</p>
-                </div>
-              </div>
+                <p className="font-serif italic text-white text-base leading-snug">"Homely taste, just like my mom's cooking."</p>
+                <p className="text-[10px] text-stone-400 mt-2 uppercase font-bold tracking-widest">— Rahul K.</p>
+              </motion.div>
             </div>
           </motion.div>
         </div>
       </section>
 
-      {/* Info Section */}
-      <section id="info" className="py-16 bg-white border-y border-stone-200">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 text-center md:text-left divide-y md:divide-y-0 md:divide-x divide-stone-200">
-            <div className="flex flex-col items-center md:items-start p-6">
-              <div className="w-12 h-12 bg-amber-50 rounded-2xl flex items-center justify-center mb-4 text-amber-700">
-                <MapPin className="w-6 h-6" />
+      {/* Info Section - High End Boutique Style */}
+      <section id="info" className="py-24 bg-white">
+        <div className="max-w-7xl mx-auto px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-0 border border-stone-100 rounded-[3rem] overflow-hidden divide-y lg:divide-y-0 lg:divide-x divide-stone-100">
+            {[
+              { icon: MapPin, title: 'Heritage Site', desc: '45 College Street, Near Ghurni More, Krishnanagar, 741103', sub: 'The heart of Nadia' },
+              { icon: Clock, title: 'Open Hours', desc: 'Mon - Sun: 11:00 AM - 10:30 PM', sub: 'Closed on major festivals' },
+              { icon: Phone, title: 'Connect', desc: '+91 84207 89064', sub: 'Direct line to concierge' }
+            ].map((item, i) => (
+              <div key={i} className="flex flex-col items-center text-center p-12 hover:bg-stone-50 transition-colors duration-500">
+                <div className="w-16 h-16 rounded-full bg-stone-900 flex items-center justify-center mb-8 text-white shadow-xl shadow-stone-900/10">
+                  <item.icon className="w-6 h-6" />
+                </div>
+                <h3 className="font-serif text-2xl font-bold text-stone-900 mb-4">{item.title}</h3>
+                <p className="text-stone-500 font-light text-lg mb-2">{item.desc}</p>
+                <p className="text-[10px] uppercase tracking-widest font-bold text-amber-800 leading-none">{item.sub}</p>
               </div>
-              <h3 className="font-serif text-xl font-medium text-stone-800 mb-2">Location</h3>
-              <p className="text-stone-500">45 College Street, Near Ghurni More<br/>Krishnanagar, West Bengal 741103</p>
-            </div>
-            
-            <div className="flex flex-col items-center md:items-start p-6">
-              <div className="w-12 h-12 bg-amber-50 rounded-2xl flex items-center justify-center mb-4 text-amber-700">
-                <Clock className="w-6 h-6" />
-              </div>
-              <h3 className="font-serif text-xl font-medium text-stone-800 mb-2">Services</h3>
-              <p className="text-stone-500">Dine-in • Takeaway<br/>Home Delivery (within 5km)</p>
-            </div>
-
-            <div className="flex flex-col items-center md:items-start p-6">
-              <div className="w-12 h-12 bg-amber-50 rounded-2xl flex items-center justify-center mb-4 text-amber-700">
-                <Phone className="w-6 h-6" />
-              </div>
-              <h3 className="font-serif text-xl font-medium text-stone-800 mb-2">Contact</h3>
-              <p className="text-stone-500">+91 84207 89064<br/>maatara.restaurant@gmail.com</p>
-            </div>
+            ))}
           </div>
         </div>
       </section>
@@ -855,49 +963,78 @@ function App() {
       {/* Main Menu */}
       <MenuSection />
 
-      {/* Footer */}
-      <footer id="about" className="bg-stone-900 text-stone-400 py-16 border-t border-stone-800">
-        <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-12">
-          <div className="col-span-1 md:col-span-2">
-            <div className="font-serif text-2xl font-bold tracking-tight text-white mb-4">
-              Maa Tara <span className="font-sans text-xs uppercase tracking-widest text-amber-600 block mt-1 font-semibold">Restaurant</span>
+      {/* Footer - Symmetrically Sophisticated */}
+      <footer id="about" className="bg-[#11100F] text-stone-500 pt-24 pb-12">
+        <div className="max-w-7xl mx-auto px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 mb-24">
+            <div className="lg:col-span-5">
+              <div className="flex items-center gap-4 mb-8">
+                <div className="w-12 h-12 rounded-xl bg-white flex items-center justify-center p-2.5">
+                  <img src="/logo.png" alt="Logo" className="w-full h-full object-contain" />
+                </div>
+                <div className="flex flex-col">
+                  <span className="font-serif text-2xl font-bold text-white leading-none">Maa Tara</span>
+                  <span className="text-[10px] uppercase tracking-[0.4em] text-amber-700 font-bold mt-1">Gastronomy</span>
+                </div>
+              </div>
+              <p className="text-lg text-stone-400 font-light max-w-sm mb-10 leading-relaxed">
+                Crafting culinary legacies since 2016. Every dish is a tribute to the timeless traditions of Bengal and Northern India.
+              </p>
+              <div className="flex gap-3">
+                {['Mastercard', 'Visa', 'UPI', 'Amex'].map(tag => (
+                  <span key={tag} className="px-4 py-1.5 rounded-full border border-stone-800 text-[10px] uppercase tracking-widest font-medium text-stone-400">
+                    {tag}
+                  </span>
+                ))}
+              </div>
             </div>
-            <p className="max-w-md text-stone-400 mb-6 leading-relaxed">
-              Serving the authentic taste of Bengal and North India since 2016. Founded by Subhendu Chakraborty. A perfect place for family gatherings and delicious meals.
+
+            <div className="lg:col-span-2">
+              <h4 className="text-white text-[11px] font-bold uppercase tracking-[0.3em] mb-10">Navigation</h4>
+              <ul className="space-y-4">
+                {['Home', 'Our Story', 'Menu', 'Location'].map(link => (
+                  <li key={link}>
+                    <button className="text-sm hover:text-white transition-colors duration-300">{link}</button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="lg:col-span-2">
+              <h4 className="text-white text-[11px] font-bold uppercase tracking-[0.3em] mb-10">Legal</h4>
+              <ul className="space-y-4">
+                {['Privacy', 'Terms', 'Ordering', 'Licenses'].map(link => (
+                  <li key={link}>
+                    <button className="text-sm hover:text-white transition-colors duration-300">{link}</button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="lg:col-span-3">
+              <div className="p-8 rounded-[2rem] bg-stone-900 border border-stone-800 relative overflow-hidden group">
+                <div className="absolute top-0 right-0 w-24 h-24 bg-amber-500/5 blur-3xl rounded-full"></div>
+                <h4 className="text-white text-lg font-serif mb-6">Concierge</h4>
+                <a href="tel:+918420789064" className="flex items-center gap-4 text-white group-hover:scale-105 transition-transform duration-500">
+                  <div className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center shrink-0">
+                    <Phone className="w-4 h-4 text-amber-600" />
+                  </div>
+                  <span className="text-lg font-serif font-bold text-stone-100">+91 84207 89064</span>
+                </a>
+                <p className="mt-4 text-xs text-stone-500 leading-relaxed font-light">Available Mon - Sun for reservations and party bookings.</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="pt-12 border-t border-stone-900 flex flex-col md:flex-row justify-between items-center gap-6">
+            <p className="text-xs text-stone-600 uppercase tracking-widest font-bold">
+              &copy; {new Date().getFullYear()} Maa Tara Restaurant. All Rights Reserved.
             </p>
-            <div className="flex gap-4">
-              <span className="px-3 py-1 bg-stone-800 rounded-full text-xs font-medium text-stone-300 border border-stone-700">Cash</span>
-              <span className="px-3 py-1 bg-stone-800 rounded-full text-xs font-medium text-stone-300 border border-stone-700">UPI</span>
-              <span className="px-3 py-1 bg-stone-800 rounded-full text-xs font-medium text-stone-300 border border-stone-700">Cards</span>
+            <div className="flex gap-8">
+              <a href="#" className="text-xs uppercase tracking-widest font-bold hover:text-white transition-colors">Instagram</a>
+              <a href="#" className="text-xs uppercase tracking-widest font-bold hover:text-white transition-colors">Facebook</a>
             </div>
           </div>
-          
-          <div>
-            <h4 className="text-white font-medium mb-6 uppercase tracking-wider text-sm">Quick Links</h4>
-            <ul className="space-y-3">
-              <li><button onClick={scrollToMenu} className="hover:text-amber-500 transition-colors">Menu</button></li>
-              <li><button className="hover:text-amber-500 transition-colors">About Us</button></li>
-              <li><button className="hover:text-amber-500 transition-colors">Contact</button></li>
-              <li><button className="hover:text-amber-500 transition-colors">Party Orders</button></li>
-            </ul>
-          </div>
-          
-          <div>
-            <h4 className="text-white font-medium mb-6 uppercase tracking-wider text-sm">Opening Hours</h4>
-            <ul className="space-y-3">
-              <li className="flex justify-between"><span>Mon - Sun:</span> <span>11:00 AM - 10:30 PM</span></li>
-            </ul>
-            <div className="mt-8">
-              <a href="tel:+918420789064" className="inline-flex items-center gap-2 text-amber-500 hover:text-amber-400 transition-colors">
-                <PhoneCall className="w-4 h-4" /> +91 84207 89064
-              </a>
-            </div>
-          </div>
-        </div>
-        
-        <div className="max-w-7xl mx-auto px-6 mt-16 pt-8 border-t border-stone-800 flex flex-col md:flex-row justify-between items-center text-sm">
-          <p>© {new Date().getFullYear()} Maa Tara Family Restaurant. All rights reserved.</p>
-          <p className="mt-2 md:mt-0">Designed for taste, built with love.</p>
         </div>
       </footer>
 
