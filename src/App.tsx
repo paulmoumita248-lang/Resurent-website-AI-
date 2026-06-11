@@ -3,7 +3,8 @@ import { motion, AnimatePresence } from 'motion/react';
 import { 
   UtensilsCrossed, ShoppingBag, MapPin, Phone, Star, 
   Clock, ChefHat, PhoneCall, Search, X, Plus, Minus, CheckCircle2,
-  CreditCard, Smartphone, Banknote, Loader2, ChevronRight, ReceiptText, MessageSquare
+  CreditCard, Smartphone, Banknote, Loader2, ChevronRight, ReceiptText, MessageSquare,
+  MessageCircle
 } from 'lucide-react';
 import { create } from 'zustand';
 
@@ -16,6 +17,28 @@ const SOBER_IMAGES = [
   "https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?q=80&w=2070&auto=format&fit=crop",
   "https://images.unsplash.com/photo-1517244681291-4d9d5dfad268?q=80&w=2070&auto=format&fit=crop"
 ];
+
+// Helper to generate WhatsApp message
+const generateWhatsAppMessage = (items: CartItem[], total: number, details: any) => {
+  const orderId = Math.random().toString(36).substr(2, 6).toUpperCase();
+  const itemList = items.map(i => `• ${i.name} (${i.quantity}x) - ₹${i.price * i.quantity}`).join('\n');
+  
+  const message = `*NEW ORDER - Maa Tara Restaurant*\n` +
+    `----------------------------\n` +
+    `*Order ID:* #${orderId}\n` +
+    `*Customer:* ${details.name}\n` +
+    `*Phone:* ${details.phone}\n` +
+    `*Address:* ${details.address || 'Takeaway'}\n` +
+    `*Type:* ${details.type.toUpperCase()}\n` +
+    `----------------------------\n` +
+    `*ITEMS:*\n${itemList}\n` +
+    `----------------------------\n` +
+    `*Total Amount:* ₹${total}\n` +
+    `----------------------------\n` +
+    `Please confirm receipt of this order.`;
+    
+  return `https://wa.me/918420789064?text=${encodeURIComponent(message)}`;
+};
 
 export interface MenuItem {
   id: string;
@@ -96,6 +119,8 @@ interface CartItem extends MenuItem {
 
 interface CartStore {
   items: CartItem[];
+  orderStatus: 'none' | 'received' | 'preparing' | 'on-the-way' | 'delivered';
+  setOrderStatus: (status: 'none' | 'received' | 'preparing' | 'on-the-way' | 'delivered') => void;
   addItem: (item: MenuItem) => void;
   removeItem: (itemId: string) => void;
   updateQuantity: (itemId: string, quantity: number) => void;
@@ -106,6 +131,8 @@ interface CartStore {
 
 export const useCartStore = create<CartStore>((set, get) => ({
   items: [],
+  orderStatus: 'none',
+  setOrderStatus: (status) => set({ orderStatus: status }),
   addItem: (item) => set((state) => {
     const existingItem = state.items.find(i => i.id === item.id);
     if (existingItem) {
@@ -126,7 +153,7 @@ export const useCartStore = create<CartStore>((set, get) => ({
       items: state.items.map(i => i.id === itemId ? { ...i, quantity } : i)
     };
   }),
-  clearCart: () => set({ items: [] }),
+  clearCart: () => set({ items: [], orderStatus: 'none' }),
   totalItems: () => get().items.reduce((total, item) => total + item.quantity, 0),
   totalPrice: () => get().items.reduce((total, item) => total + (item.price * item.quantity), 0),
 }));
@@ -281,8 +308,59 @@ function MenuSection() {
   );
 }
 
+function OrderTracking({ status }: { status: string }) {
+  const steps = [
+    { id: 'received', label: 'Order Received', icon: ShoppingBag },
+    { id: 'preparing', label: 'Preparing', icon: UtensilsCrossed },
+    { id: 'on-the-way', label: 'Out for Delivery', icon: MapPin },
+    { id: 'delivered', label: 'Delivered', icon: CheckCircle2 },
+  ];
+
+  const currentStepIndex = steps.findIndex(s => s.id === status);
+
+  return (
+    <div className="py-6 space-y-8">
+      <div className="relative">
+        <div className="absolute top-5 left-0 w-full h-[2px] bg-stone-100 -z-10"></div>
+        <motion.div 
+          initial={{ width: 0 }}
+          animate={{ width: `${(currentStepIndex / (steps.length - 1)) * 100}%` }}
+          className="absolute top-5 left-0 h-[2px] bg-amber-600 -z-10 transition-all duration-1000"
+        />
+        
+        <div className="flex justify-between items-start">
+          {steps.map((step, idx) => {
+            const isCompleted = idx < currentStepIndex;
+            const isActive = idx === currentStepIndex;
+            const Icon = step.icon;
+
+            return (
+              <div key={step.id} className="flex flex-col items-center gap-3 w-1/4">
+                <div className={`w-10 h-10 rounded-full flex items-center justify-center transition-all duration-500 border-4 ${
+                  isCompleted 
+                    ? 'bg-amber-600 border-amber-50 shadow-lg shadow-amber-600/20 text-white' 
+                    : isActive 
+                      ? 'bg-white border-amber-600 border-[3px] text-amber-600 animate-pulse' 
+                      : 'bg-white border-stone-100 text-stone-300'
+                }`}>
+                  {isCompleted ? <CheckCircle2 className="w-5 h-5" /> : <Icon className="w-5 h-5" />}
+                </div>
+                <span className={`text-[9px] font-bold uppercase tracking-widest text-center ${
+                  isActive ? 'text-amber-800' : isCompleted ? 'text-stone-600' : 'text-stone-300'
+                }`}>
+                  {step.label}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function CartDrawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
-  const { items, updateQuantity, totalPrice, clearCart } = useCartStore();
+  const { items, updateQuantity, totalPrice, clearCart, orderStatus, setOrderStatus } = useCartStore();
   const [checkoutStep, setCheckoutStep] = useState<'cart' | 'details' | 'payment-method' | 'payment-process' | 'sending-notifications' | 'success'>('cart');
   const [orderDetails, setOrderDetails] = useState({ name: '', phone: '', address: '', type: 'delivery' });
   const [paymentMethod, setPaymentMethod] = useState<'upi' | 'card' | 'cod'>('cod');
@@ -292,6 +370,21 @@ function CartDrawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => void 
   const handleDetailsSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setCheckoutStep('payment-method');
+  };
+
+  const simulateOrderTracking = () => {
+    setOrderStatus('received');
+    
+    // Status Transition Simulation
+    setTimeout(() => {
+      setOrderStatus('preparing');
+      setTimeout(() => {
+        setOrderStatus('on-the-way');
+        setTimeout(() => {
+          setOrderStatus('delivered');
+        }, 8000);
+      }, 7000);
+    }, 5000);
   };
 
   const triggerNotifications = () => {
@@ -308,6 +401,7 @@ function CartDrawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => void 
         // Move to final success screen
         setTimeout(() => {
           setCheckoutStep('success');
+          simulateOrderTracking();
         }, 1000);
       }, 1500);
     }, 1500);
@@ -604,14 +698,70 @@ function CartDrawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => void 
               {checkoutStep === 'success' && (
                 <div className="space-y-8 py-4">
                   <div className="flex flex-col items-center text-center space-y-4">
-                    <div className="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center shadow-inner">
+                    <div className="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center shadow-inner relative">
                       <CheckCircle2 className="w-10 h-10" />
+                      <motion.div 
+                        initial={{ scale: 0.8, opacity: 0 }}
+                        animate={{ scale: 1.5, opacity: 0 }}
+                        transition={{ duration: 1, repeat: Infinity }}
+                        className="absolute inset-0 bg-green-200 rounded-full -z-10"
+                      />
                     </div>
                     <div>
                       <h3 className="text-3xl font-serif text-stone-800 mb-2">Order Confirmed!</h3>
                       <p className="text-stone-500 text-sm">
                         Hooray! Your meal is being prepared by our chefs.
                       </p>
+                    </div>
+                  </div>
+
+                  <div className="bg-stone-50/50 rounded-[2.5rem] p-6 border border-stone-100 shadow-sm relative overflow-hidden">
+                    <div className="absolute top-0 right-0 p-4 opacity-5">
+                       <Clock className="w-20 h-20" />
+                    </div>
+                    <h4 className="text-[10px] uppercase tracking-[0.3em] text-stone-400 font-bold mb-6 flex items-center gap-2">
+                       <Loader2 className="w-3 h-3 animate-spin text-amber-600" /> Real-time Tracking
+                    </h4>
+                    <OrderTracking status={orderStatus} />
+                    
+                    <div className="mt-4 pt-6 border-t border-stone-100 flex items-center justify-between">
+                       <span className="text-xs text-stone-500 font-medium italic">
+                         {orderStatus === 'received' && 'We have received your order.'}
+                         {orderStatus === 'preparing' && 'Chef is crafting your selection...'}
+                         {orderStatus === 'on-the-way' && 'Out for delivery! Almost there.'}
+                         {orderStatus === 'delivered' && 'Delivered. Enjoy your meal!'}
+                       </span>
+                       <span className="text-[10px] font-bold text-amber-800 uppercase tracking-widest">{estimatedTime} left</span>
+                    </div>
+                  </div>
+
+                  {/* Confirmation Notifications Details */}
+                  <div className="grid grid-cols-1 gap-3">
+                    <a 
+                      href={generateWhatsAppMessage(items, totalPrice(), orderDetails)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-4 p-5 rounded-3xl bg-green-600 text-white shadow-xl shadow-green-600/20 transition-all hover:scale-[1.02] active:scale-[0.98]"
+                    >
+                      <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center shrink-0">
+                         <MessageCircle className="w-5 h-5" />
+                      </div>
+                      <div className="flex-1">
+                        <p className="text-[10px] font-bold uppercase tracking-[0.2em] mb-0.5 opacity-80">Action Required</p>
+                        <p className="text-sm font-bold">Dispatch Order to Kitchen</p>
+                        <p className="text-[10px] opacity-70 mt-1">Send summary to +91 84207 89064 via WhatsApp</p>
+                      </div>
+                      <ChevronRight className="w-4 h-4 opacity-50" />
+                    </a>
+
+                    <div className="flex items-center gap-4 p-4 rounded-2xl bg-white border border-stone-100 shadow-sm">
+                      <div className="w-10 h-10 rounded-full bg-amber-50 flex items-center justify-center text-amber-600 shrink-0">
+                         <CheckCircle2 className="w-5 h-5" />
+                      </div>
+                      <div className="flex-1">
+                        <p className="text-xs font-bold uppercase tracking-wider text-stone-900 mb-0.5">Order Verified</p>
+                        <p className="text-xs text-stone-500">Your local session is now active.</p>
+                      </div>
                     </div>
                   </div>
                   
